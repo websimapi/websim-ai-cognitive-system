@@ -239,6 +239,30 @@
       }
     }
 
+    .dmn-trait {
+      padding: 6px 10px;
+      margin: 5px 0;
+      background-color: rgba(156, 192, 231, 0.2);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 0 5px 5px 0;
+      font-style: italic;
+    }
+    
+    .dmn-trait.active {
+      background-color: rgba(156, 192, 231, 0.5);
+      border-left-color: var(--primary-color);
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+    
+    .active-thought {
+      animation: pulse 2s infinite;
+    }
+
     @media (max-width: 900px) {
       .app-layout {
         flex-direction: column;
@@ -288,7 +312,7 @@
         <div class="dmn-container">
           <h2>Default Mode Network</h2>
           <div class="brain-activity" id="dmnActivity">
-            <p>AI's default personality and thought patterns will be displayed here...</p>
+            <!-- DMN traits will be displayed here -->
           </div>
         </div>
         
@@ -322,12 +346,26 @@
       You can store important information in your "cerebral cortex" and retrieve it later from your "prefrontal cortex".
       You speak in a conversational but thoughtful manner, occasionally reflecting on your own cognitive processes.
     `;
+
+    // Parse DMN personality into individual traits for cycling display
+    const dmnTraits = dmnPersonality
+      .trim()
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+    
+    // Initialize DMN cycling
+    let activeTraitIndex = 0;
+    let dmnInterval;
     
     // Add the initial AI greeting
     addMessage('Hello! I\'m your AI assistant with simulated cognitive functions. I have a Default Mode Network that shapes my personality and long-term memory storage. What would you like to talk about?', 'ai');
     
     // Update DMN activity display with initial state
     updateDMNActivity('System initialized. Default personality loaded. Ready to engage in conversation.');
+    
+    // Initialize the DMN trait display
+    initializeDMNTraits();
     
     // Load memories from persistent storage
     loadMemories();
@@ -339,6 +377,42 @@
         handleUserMessage();
       }
     });
+    
+    // Initialize DMN traits display
+    function initializeDMNTraits() {
+      // Clear current DMN display
+      dmnActivity.innerHTML = '<p>Default Mode Network Active - Cycling through personality traits:</p>';
+      
+      // Add all traits to the display
+      dmnTraits.forEach((trait, index) => {
+        const traitElement = document.createElement('div');
+        traitElement.className = 'dmn-trait' + (index === 0 ? ' active active-thought' : '');
+        traitElement.id = `dmn-trait-${index}`;
+        traitElement.textContent = trait;
+        dmnActivity.appendChild(traitElement);
+      });
+      
+      // Start cycling through traits
+      startDMNCycle();
+    }
+    
+    // Cycle through DMN traits to show active thinking
+    function startDMNCycle() {
+      // Clear any existing interval
+      if (dmnInterval) clearInterval(dmnInterval);
+      
+      // Set interval to cycle through traits
+      dmnInterval = setInterval(() => {
+        // Remove active class from current trait
+        document.getElementById(`dmn-trait-${activeTraitIndex}`).classList.remove('active', 'active-thought');
+        
+        // Move to next trait
+        activeTraitIndex = (activeTraitIndex + 1) % dmnTraits.length;
+        
+        // Add active class to new trait
+        document.getElementById(`dmn-trait-${activeTraitIndex}`).classList.add('active', 'active-thought');
+      }, 3000); // Change every 3 seconds
+    }
     
     // Handle user message submission
     async function handleUserMessage() {
@@ -362,8 +436,13 @@
       chatMessages.appendChild(typingIndicator);
       chatMessages.scrollTop = chatMessages.scrollHeight;
       
-      // Update DMN activity
-      updateDMNActivity(`Processing user input: "${message}". Analyzing intent and formulating response...`);
+      // Update DMN activity - pause cycling during processing
+      clearInterval(dmnInterval);
+      
+      // Add processing status
+      const processingStatus = document.createElement('p');
+      processingStatus.textContent = `Processing user input: "${message}". Analyzing intent...`;
+      dmnActivity.insertBefore(processingStatus, dmnActivity.firstChild);
       
       // Add to conversation history
       conversationHistory.push({
@@ -397,16 +476,24 @@
         // Add to conversation history
         conversationHistory.push(completion);
         
-        // Update DMN activity
-        updateDMNActivity(`Response generated. Checking if any key information should be stored in long-term memory...`);
+        // Add processing status
+        const responseStatus = document.createElement('p');
+        responseStatus.textContent = `Response generated. Checking if information should be stored...`;
+        dmnActivity.insertBefore(responseStatus, dmnActivity.firstChild);
         
         // Check if we should store this conversation in memory
         if (shouldStoreInMemory(message, completion.content)) {
           storeMemory(message, completion.content);
-          updateDMNActivity(`Important information detected. Stored in long-term memory for future reference.`);
-        } else {
-          updateDMNActivity(`No critical information to store. Returning to default state.`);
+          const memoryStatus = document.createElement('p');
+          memoryStatus.textContent = `Important information detected. Stored in long-term memory.`;
+          dmnActivity.insertBefore(memoryStatus, dmnActivity.firstChild);
         }
+        
+        // Resume cycling through traits after a short delay
+        setTimeout(() => {
+          startDMNCycle();
+        }, 2000);
+        
       } catch (error) {
         // Remove typing indicator
         chatMessages.removeChild(typingIndicator);
@@ -414,7 +501,13 @@
         // Handle error
         console.error('Error getting AI response:', error);
         addMessage('Sorry, I encountered an error processing your request. Please try again.', 'ai');
-        updateDMNActivity(`Error in processing. System recovering to stable state.`);
+        
+        const errorStatus = document.createElement('p');
+        errorStatus.textContent = `Error in processing. System recovering to stable state.`;
+        dmnActivity.insertBefore(errorStatus, dmnActivity.firstChild);
+        
+        // Resume cycling through traits
+        startDMNCycle();
       }
     }
     
@@ -438,14 +531,11 @@
     function updateDMNActivity(activity) {
       const activityElement = document.createElement('p');
       activityElement.textContent = activity;
-      dmnActivity.appendChild(activityElement);
+      dmnActivity.insertBefore(activityElement, dmnActivity.firstChild);
       
-      // Scroll to bottom of DMN display
-      dmnActivity.scrollTop = dmnActivity.scrollHeight;
-      
-      // Keep only the last 5 activities
-      while (dmnActivity.children.length > 5) {
-        dmnActivity.removeChild(dmnActivity.firstChild);
+      // Keep only the last 10 activities/traits
+      while (dmnActivity.children.length > 10) {
+        dmnActivity.removeChild(dmnActivity.lastChild);
       }
     }
     
@@ -554,4 +644,3 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
