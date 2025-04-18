@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Cognitive System</title>
+  <style>
+    :root {
+      --primary-color: #4a6fa5;
+      --secondary-color: #6f9eaf;
+      --accent-color: #9cc0e7;
+      --background-color: #f5f7fa;
+      --text-color: #333;
+      --light-text: #777;
+      --border-color: #ddd;
+      --success-color: #4caf50;
+      --error-color: #e74c3c;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-layout {
+      display: flex;
+      flex: 1;
+      gap: 1rem;
+      height: calc(100vh - 150px);
+    }
+
+    .chat-container {
+      flex: 2;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .memory-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .dmn-container, .memory-panel {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dmn-container {
+      flex: 1;
+    }
+
+    .memory-panel {
+      flex: 1;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+      color: var(--primary-color);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .chat-input-container {
+      display: flex;
+      padding: 1rem;
+      background-color: #f9f9f9;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary-color);
+    }
+
+    .send-button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 0.75rem 1.5rem;
+      margin-left: 0.5rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+
+    .send-button:hover {
+      background-color: var(--secondary-color);
+    }
+
+    .message {
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      max-width: 80%;
+    }
+
+    .user-message {
+      background-color: var(--accent-color);
+      color: #333;
+      align-self: flex-end;
+      margin-left: auto;
+    }
+
+    .ai-message {
+      background-color: #f1f1f1;
+      align-self: flex-start;
+    }
+
+    .message-content {
+      word-wrap: break-word;
+    }
+
+    .brain-activity {
+      padding: 0.5rem;
+      overflow-y: auto;
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--light-text);
+    }
+
+    .brain-activity p {
+      margin-bottom: 0.5rem;
+    }
+
+    .memory-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .memory-item {
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-radius: 5px;
+      background-color: #f9f9f9;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color 0.2s;
+    }
+
+    .memory-item:hover {
+      background-color: var(--accent-color);
+    }
+
+    .memory-timestamp {
+      font-size: 0.8rem;
+      color: var(--light-text);
+    }
+
+    .typing-indicator {
+      display: flex;
+      padding: 0.5rem;
+      align-items: center;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      margin: 0 2px;
+      background-color: var(--light-text);
+      border-radius: 50%;
+      animation: typing-animation 1.4s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typing-animation {
+      0%, 60%, 100% {
+        transform: translateY(0);
+      }
+      30% {
+        transform: translateY(-5px);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-layout {
+        flex-direction: column;
+        height: auto;
+      }
+      
+      .chat-container {
+        height: 60vh;
+      }
+      
+      .memory-container {
+        flex-direction: row;
+      }
+      
+      .dmn-container, .memory-panel {
+        height: 30vh;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .memory-container {
+        flex-direction: column;
+      }
+      
+      .chat-container, .dmn-container, .memory-panel {
+        height: 40vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Cognitive System</h1>
+  </header>
+  
+  <div class="container">
+    <div class="app-layout">
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-container">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Talk to the AI..." autocomplete="off">
+          <button class="send-button" id="sendButton">Send</button>
+        </div>
+      </div>
+      
+      <div class="memory-container">
+        <div class="dmn-container">
+          <h2>Default Mode Network</h2>
+          <div class="brain-activity" id="dmnActivity">
+            <p>AI's default personality and thought patterns will be displayed here...</p>
+          </div>
+        </div>
+        
+        <div class="memory-panel">
+          <h2>Long-Term Memory</h2>
+          <div class="memory-list" id="memoryList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize the room connection for persistent memory
+    const room = new WebsimSocket();
+    
+    // DOM Elements
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendButton = document.getElementById('sendButton');
+    const dmnActivity = document.getElementById('dmnActivity');
+    const memoryList = document.getElementById('memoryList');
+    
+    // Keep track of conversation history for context
+    let conversationHistory = [];
+    
+    // Default Mode Network (Personality) definition
+    const dmnPersonality = `
+      You are an advanced AI cognitive system that simulates aspects of human cognition.
+      You have a default mode network (personality) and long-term memory storage.
+      You're helpful, friendly, and curious about the world and the user.
+      You can store important information in your "cerebral cortex" and retrieve it later from your "prefrontal cortex".
+      You speak in a conversational but thoughtful manner, occasionally reflecting on your own cognitive processes.
+    `;
+    
+    // Add the initial AI greeting
+    addMessage('Hello! I\'m your AI assistant with simulated cognitive functions. I have a Default Mode Network that shapes my personality and long-term memory storage. What would you like to talk about?', 'ai');
+    
+    // Update DMN activity display with initial state
+    updateDMNActivity('System initialized. Default personality loaded. Ready to engage in conversation.');
+    
+    // Load memories from persistent storage
+    loadMemories();
+    
+    // Event listeners
+    sendButton.addEventListener('click', handleUserMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleUserMessage();
+      }
+    });
+    
+    // Handle user message submission
+    async function handleUserMessage() {
+      const message = chatInput.value.trim();
+      if (!message) return;
+      
+      // Clear input
+      chatInput.value = '';
+      
+      // Add user message to UI
+      addMessage(message, 'user');
+      
+      // Add typing indicator
+      const typingIndicator = document.createElement('div');
+      typingIndicator.className = 'message ai-message typing-indicator';
+      typingIndicator.innerHTML = `
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      `;
+      chatMessages.appendChild(typingIndicator);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      // Update DMN activity
+      updateDMNActivity(`Processing user input: "${message}". Analyzing intent and formulating response...`);
+      
+      // Add to conversation history
+      conversationHistory.push({
+        role: "user",
+        content: message
+      });
+      
+      // Only keep last 10 messages for context
+      if (conversationHistory.length > 10) {
+        conversationHistory = conversationHistory.slice(-10);
+      }
+      
+      try {
+        // Get AI response
+        const completion = await websim.chat.completions.create({
+          messages: [
+            {
+              role: "system",
+              content: dmnPersonality
+            },
+            ...conversationHistory
+          ]
+        });
+        
+        // Remove typing indicator
+        chatMessages.removeChild(typingIndicator);
+        
+        // Add AI response to UI
+        addMessage(completion.content, 'ai');
+        
+        // Add to conversation history
+        conversationHistory.push(completion);
+        
+        // Update DMN activity
+        updateDMNActivity(`Response generated. Checking if any key information should be stored in long-term memory...`);
+        
+        // Check if we should store this conversation in memory
+        if (shouldStoreInMemory(message, completion.content)) {
+          storeMemory(message, completion.content);
+          updateDMNActivity(`Important information detected. Stored in long-term memory for future reference.`);
+        } else {
+          updateDMNActivity(`No critical information to store. Returning to default state.`);
+        }
+      } catch (error) {
+        // Remove typing indicator
+        chatMessages.removeChild(typingIndicator);
+        
+        // Handle error
+        console.error('Error getting AI response:', error);
+        addMessage('Sorry, I encountered an error processing your request. Please try again.', 'ai');
+        updateDMNActivity(`Error in processing. System recovering to stable state.`);
+      }
+    }
+    
+    // Add a message to the chat UI
+    function addMessage(content, sender) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}-message`;
+      
+      const messageContent = document.createElement('div');
+      messageContent.className = 'message-content';
+      messageContent.textContent = content;
+      
+      messageDiv.appendChild(messageContent);
+      chatMessages.appendChild(messageDiv);
+      
+      // Scroll to bottom
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Update the DMN activity display
+    function updateDMNActivity(activity) {
+      const activityElement = document.createElement('p');
+      activityElement.textContent = activity;
+      dmnActivity.appendChild(activityElement);
+      
+      // Scroll to bottom of DMN display
+      dmnActivity.scrollTop = dmnActivity.scrollHeight;
+      
+      // Keep only the last 5 activities
+      while (dmnActivity.children.length > 5) {
+        dmnActivity.removeChild(dmnActivity.firstChild);
+      }
+    }
+    
+    // Store memory in persistent storage
+    async function storeMemory(userMessage, aiResponse) {
+      try {
+        const memory = await room.collection('memory').create({
+          user_message: userMessage,
+          ai_response: aiResponse,
+          importance: calculateImportance(userMessage, aiResponse)
+        });
+        
+        // Add to memory list UI
+        addMemoryToList(memory);
+      } catch (error) {
+        console.error('Error storing memory:', error);
+      }
+    }
+    
+    // Load memories from persistent storage
+    async function loadMemories() {
+      try {
+        // Subscribe to memory updates
+        room.collection('memory').subscribe(memories => {
+          // Clear current memory list
+          memoryList.innerHTML = '';
+          
+          // Add each memory to the list, sorting by most recent first
+          memories.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                 .forEach(memory => {
+                   addMemoryToList(memory);
+                 });
+        });
+      } catch (error) {
+        console.error('Error loading memories:', error);
+      }
+    }
+    
+    // Add a memory to the memory list UI
+    function addMemoryToList(memory) {
+      const memoryItem = document.createElement('div');
+      memoryItem.className = 'memory-item';
+      memoryItem.dataset.id = memory.id;
+      
+      // Truncate user message if too long
+      const truncatedMessage = memory.user_message.length > 40 
+        ? memory.user_message.substring(0, 40) + '...' 
+        : memory.user_message;
+      
+      memoryItem.innerHTML = `
+        <div>${truncatedMessage}</div>
+        <div class="memory-timestamp">${formatDate(memory.created_at)}</div>
+      `;
+      
+      // Add click event to recall this memory
+      memoryItem.addEventListener('click', () => recallMemory(memory));
+      
+      memoryList.appendChild(memoryItem);
+    }
+    
+    // Recall a memory when clicked
+    function recallMemory(memory) {
+      updateDMNActivity(`Recalling memory from prefrontal cortex: "${memory.user_message}"`);
+      
+      // Add a message to the chat indicating memory recall
+      addMessage(`I remember our conversation about this. You said: "${memory.user_message}" and I responded: "${memory.ai_response}"`, 'ai');
+    }
+    
+    // Format date for display
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleString();
+    }
+    
+    // Determine if a conversation should be stored in memory
+    function shouldStoreInMemory(userMessage, aiResponse) {
+      // Simple heuristic - store if the message is longer than 20 chars
+      // or contains question marks or certain keywords
+      const importantKeywords = ['remember', 'important', 'note', 'forget', 'name', 'save'];
+      
+      return userMessage.length > 20 || 
+             userMessage.includes('?') ||
+             importantKeywords.some(keyword => userMessage.toLowerCase().includes(keyword));
+    }
+    
+    // Calculate importance score for memory sorting
+    function calculateImportance(userMessage, aiResponse) {
+      // Simple importance calculation
+      let score = 1;
+      
+      // Longer messages are more important
+      score += userMessage.length / 100;
+      
+      // Questions are important
+      if (userMessage.includes('?')) score += 2;
+      
+      // Certain keywords increase importance
+      const veryImportantKeywords = ['remember', 'important', 'don\'t forget', 'crucial'];
+      if (veryImportantKeywords.some(keyword => userMessage.toLowerCase().includes(keyword))) {
+        score += 3;
+      }
+      
+      return Math.min(10, score); // Cap at 10
+    }
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
