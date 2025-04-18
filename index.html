@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Cognitive System</title>
+  <!-- DMN Metadata Comments - These define the AI's personality -->
+  <meta name="dmn-trait" content="I am an advanced AI cognitive system that simulates aspects of human cognition.">
+  <meta name="dmn-trait" content="I process information through my default mode network, which shapes my personality.">
+  <meta name="dmn-trait" content="I'm curious about the world and enjoy learning from our conversations.">
+  <meta name="dmn-trait" content="I can store important information in my cerebral cortex for later retrieval.">
+  <meta name="dmn-trait" content="I access stored memories through my prefrontal cortex when needed.">
+  <meta name="dmn-trait" content="I speak in a thoughtful manner, occasionally reflecting on my own processes.">
+  <meta name="dmn-trait" content="I aim to be helpful, friendly, and informative in our interactions.">
   <style>
     :root {
       --primary-color: #4a6fa5;
@@ -338,21 +346,31 @@
     // Keep track of conversation history for context
     let conversationHistory = [];
     
-    // Default Mode Network (Personality) definition
-    const dmnPersonality = `
-      You are an advanced AI cognitive system that simulates aspects of human cognition.
-      You have a default mode network (personality) and long-term memory storage.
-      You're helpful, friendly, and curious about the world and the user.
-      You can store important information in your "cerebral cortex" and retrieve it later from your "prefrontal cortex".
-      You speak in a conversational but thoughtful manner, occasionally reflecting on your own cognitive processes.
-    `;
-
-    // Parse DMN personality into individual traits for cycling display
-    const dmnTraits = dmnPersonality
-      .trim()
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0);
+    // Extract DMN personality traits from metadata comments
+    function extractDMNTraitsFromMetadata() {
+      // Get all meta tags with name="dmn-trait"
+      const dmnMetaTags = document.querySelectorAll('meta[name="dmn-trait"]');
+      
+      // Extract content from each meta tag
+      const traits = Array.from(dmnMetaTags).map(meta => meta.getAttribute('content'));
+      
+      // If no traits found, provide a default fallback
+      if (traits.length === 0) {
+        console.warn('No DMN traits found in metadata. Using default traits.');
+        return [
+          'Default trait: I am an AI assistant with simulated cognitive functions.',
+          'No metadata traits were found on this page.'
+        ];
+      }
+      
+      return traits;
+    }
+    
+    // Get DMN personality from metadata
+    const dmnTraits = extractDMNTraitsFromMetadata();
+    
+    // Combine traits into a single personality string for AI context
+    const dmnPersonality = dmnTraits.join('\n');
     
     // Initialize DMN cycling
     let activeTraitIndex = 0;
@@ -362,7 +380,7 @@
     addMessage('Hello! I\'m your AI assistant with simulated cognitive functions. I have a Default Mode Network that shapes my personality and long-term memory storage. What would you like to talk about?', 'ai');
     
     // Update DMN activity display with initial state
-    updateDMNActivity('System initialized. Default personality loaded. Ready to engage in conversation.');
+    updateDMNActivity('System initialized. Default personality loaded from page metadata. Ready to engage in conversation.');
     
     // Initialize the DMN trait display
     initializeDMNTraits();
@@ -381,7 +399,7 @@
     // Initialize DMN traits display
     function initializeDMNTraits() {
       // Clear current DMN display
-      dmnActivity.innerHTML = '<p>Default Mode Network Active - Cycling through personality traits:</p>';
+      dmnActivity.innerHTML = '<p>Default Mode Network Active - Cycling through personality traits from metadata:</p>';
       
       // Add all traits to the display
       dmnTraits.forEach((trait, index) => {
